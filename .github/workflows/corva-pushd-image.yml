@@ -21,6 +21,7 @@ jobs:
     name: Build (${{ matrix.arch }})
     if: github.repository == 'corva-ai/stoatchat'
     strategy:
+      fail-fast: false
       matrix:
         include:
           - arch: amd64
@@ -45,8 +46,10 @@ jobs:
 
       # The base image stays on the runner under a name no registry serves, so
       # the pushd build below fails instead of pulling an upstream build.
+      # Two cargo jobs: with four, the arm64 runner goes silent during the
+      # parallel LTO links and the step is killed with exit code 143.
       - name: Build base image
-        run: docker build --build-arg CARGO_BUILD_JOBS=4 --tag corva-stoat-base:local .
+        run: docker build --build-arg CARGO_BUILD_JOBS=2 --tag corva-stoat-base:local .
 
       - name: Build pushd image
         run: |
